@@ -34,3 +34,6 @@ logging:
   level:
     com.xadrezonline: DEBUG
     org.springframework.web.socket: INFO
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}
