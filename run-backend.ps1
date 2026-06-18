@@ -47,4 +47,4 @@ Write-Host "   Swagger UI:        http://localhost:$porta/swagger-ui.html" -Fore
 Write-Host ""
 
 Set-Location $scriptDir
-.\gradlew.bat bootRun
+.\gradlew.bat bootRun --no-daemon
