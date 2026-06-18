@@ -29,6 +29,7 @@ A arquitetura foi pensada para escalar a comunicação em tempo real e isolar a 
 | **Serviço de Relógio** | Controle de Tempo Assíncrono | Um `RelogioService` e `PartidaTimeoutScheduler` gerenciam os modos de tempo e disparam eventos quando o tempo de um jogador esgota. |
 | **DTOs (Data Transfer Objects)** | Desacoplamento de dados | Isolamento completo entre a camada de persistência (entidades) e as mensagens trafegadas no WebSocket. |
 | **Gestão de Estado** | Consistência da Partida | A classe `Partida` mantém o estado atualizado (FEN, status, turno) evitando concorrência indesejada. |
+| **Inteligência Artificial** | Análise de Desempenho | O `GeminiService` (Groq/LLaMA 3) atua sob demanda gerando JSON estruturado para analisar a partida e dar dicas sem ferir a LGPD. |
 
 ---
 
@@ -38,6 +39,7 @@ A arquitetura foi pensada para escalar a comunicação em tempo real e isolar a 
   <img src="https://img.shields.io/badge/Spring_Boot-3.0+-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white" />
   <img src="https://img.shields.io/badge/Gradle-Build_Tool-02303A?style=for-the-badge&logo=gradle&logoColor=white" />
   <img src="https://img.shields.io/badge/WebSockets-Real_Time-black?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Groq-AI_LLaMA_3-F55036?style=for-the-badge&logo=openai&logoColor=white" />
 </div>
 
 ---
