@@ -43,6 +43,52 @@ class PartidaService(
         )
     }
 
+    // ── Atualizar partida (Apenas modo de tempo, quando AGUARDANDO) ───────────
+
+    @Transactional
+    fun atualizarPartida(partidaId: UUID, jogador: Usuario, request: UpdatePartidaRequest): PartidaInfoResponse {
+        val partida = buscarPartida(partidaId)
+
+        if (partida.status != StatusPartida.AGUARDANDO) {
+            throw IllegalStateException("Só é possível alterar o modo de tempo de partidas aguardando jogadores")
+        }
+        if (partida.jogadorBrancas.id != jogador.id) {
+            throw IllegalStateException("Apenas o criador da partida pode alterá-la")
+        }
+
+        partida.modoTempo = request.modoTempo
+        partidaRepository.save(partida)
+
+        return buscarPartidaInfo(partidaId)
+    }
+
+    // ── Deletar partida (Cancelamento ou limpar histórico) ────────────────────
+
+    @Transactional
+    fun deletarPartida(partidaId: UUID, jogador: Usuario) {
+        val partida = buscarPartida(partidaId)
+
+        val isCriador = partida.jogadorBrancas.id == jogador.id
+        val isParticipante = partida.jogadorNegras?.id == jogador.id || isCriador
+
+        if (!isParticipante) {
+            throw IllegalArgumentException("Você não é participante desta partida")
+        }
+
+        if (partida.status == StatusPartida.AGUARDANDO && isCriador) {
+            // Se está aguardando, o criador pode apagar completamente (cancelar sala)
+            partidaRepository.delete(partida)
+        } else if (partida.status == StatusPartida.FINALIZADA) {
+            // Se finalizada, exclui do banco para limpar histórico. 
+            // Obs: Em um cenário real de produção poderia ser um soft delete por usuário, 
+            // mas para a VA2 a exclusão física atende o critério de deleção.
+            movimentoRepository.deleteByPartida(partida)
+            partidaRepository.delete(partida)
+        } else {
+            throw IllegalStateException("Não é possível deletar uma partida em andamento")
+        }
+    }
+
     // ── Jogador B ingressa na partida ─────────────────────────────────────────
 
     @Transactional

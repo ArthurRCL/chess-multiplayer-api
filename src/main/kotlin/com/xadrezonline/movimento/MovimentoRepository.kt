@@ -6,4 +6,5 @@ import java.util.UUID
 
 interface MovimentoRepository : JpaRepository<Movimento, Long> {
     fun findByPartidaIdOrderByTimestampAsc(partidaId: UUID): List<Movimento>
+    fun deleteByPartida(partida: Partida)
 }

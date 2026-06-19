@@ -2,6 +2,7 @@ package com.xadrezonline.partida
 
 import com.xadrezonline.partida.dto.MovimentoRequest
 import com.xadrezonline.partida.dto.RematchRequest
+import com.xadrezonline.partida.dto.UpdatePartidaRequest
 import com.xadrezonline.usuario.UsuarioRepository
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
@@ -37,6 +38,26 @@ class PartidaController(
     @Operation(summary = "Buscar informações de uma partida")
     fun buscarPartida(@PathVariable id: UUID) =
         ResponseEntity.ok(partidaService.buscarPartidaInfo(id))
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Atualizar modo de tempo da partida (apenas criador, enquanto aguardando)")
+    fun atualizarPartida(
+        @PathVariable id: UUID,
+        @Valid @RequestBody request: UpdatePartidaRequest,
+        @AuthenticationPrincipal userDetails: UserDetails
+    ) = ResponseEntity.ok(
+        partidaService.atualizarPartida(id, resolverUsuario(userDetails), request)
+    )
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Deletar partida (apenas se aguardando, ou limpar histórico se finalizada)")
+    fun deletarPartida(
+        @PathVariable id: UUID,
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<Void> {
+        partidaService.deletarPartida(id, resolverUsuario(userDetails))
+        return ResponseEntity.noContent().build()
+    }
 
     @PostMapping("/{id}/entrar")
     @Operation(summary = "Ingressar em uma partida via link de convite")
@@ -151,4 +172,16 @@ class PartidaController(
     private fun resolverUsuario(userDetails: UserDetails) =
         usuarioRepository.findByEmail(userDetails.username)
             .orElseThrow { NoSuchElementException("Usuário não encontrado") }
+
+    @ExceptionHandler(IllegalStateException::class)
+    fun handleIllegalState(e: IllegalStateException): ResponseEntity<Map<String, String>> =
+        ResponseEntity.badRequest().body(mapOf("erro" to (e.message ?: "Erro de estado")))
+
+    @ExceptionHandler(NoSuchElementException::class)
+    fun handleNotFound(e: NoSuchElementException): ResponseEntity<Map<String, String>> =
+        ResponseEntity.status(404).body(mapOf("erro" to (e.message ?: "Não encontrado")))
+
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException::class)
+    fun handleValidation(e: org.springframework.web.bind.MethodArgumentNotValidException): ResponseEntity<Map<String, String>> =
+        ResponseEntity.badRequest().body(mapOf("erro" to "Parâmetros inválidos"))
 }
