@@ -56,3 +56,10 @@ A arquitetura foi pensada para escalar a comunicação em tempo real e isolar a 
 ./gradlew bootRun
 ```
 4. O servidor WebSocket estará disponível na porta configurada (padrão: `8080`).
+
+---
+
+### Usuário de Teste (Base)
+Ao iniciar a aplicação, um usuário administrador é criado automaticamente (se ainda não existir) para facilitar os testes da API e login no frontend:
+- **Email:** `admin@email.com`
+- **Senha:** `123456`
