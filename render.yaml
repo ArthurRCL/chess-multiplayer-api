@@ -12,7 +12,7 @@ services:
     region: ohio
     healthCheckPath: /
     envVars:
-      - key: DATABASE_URL
+      - key: RENDER_DB_URL
         fromDatabase:
           name: chess-db
           property: connectionString
