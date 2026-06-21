@@ -1,7 +1,6 @@
 databases:
   - name: chess-db
     databaseName: xadrez_db
-    user: postgres
     plan: free
     region: ohio
 
